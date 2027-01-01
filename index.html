@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jarvis-Beta | AI Assistant & Web Tools</title>
+  <style>
+    :root {
+      --bg-main: #ffffff;
+      --bg-soft: #fffdf7;
+      --gold-primary: #d4af37;
+      --gold-bright: #f5c542;
+      --gold-dark: #996515;
+      --gold-glow: rgba(212, 175, 55, 0.28);
+      --text-main: #1f1f1f;
+      --text-muted: #5f5b52;
+      --border-light: #f0e4c3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Top Golden Header */
+    header {
+      background: linear-gradient(180deg, #fffdf5 0%, #ffffff 100%);
+      border-bottom: 2px solid var(--border-light);
+      box-shadow: 0 4px 18px var(--gold-glow);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .orb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff3b0, var(--gold-primary));
+      box-shadow: 0 0 12px var(--gold-bright), 0 0 22px var(--gold-primary);
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--gold-dark);
+    }
+
+    .brand span {
+      font-size: 0.72rem;
+      background: #fff6d6;
+      color: var(--gold-dark);
+      border: 1px solid var(--gold-primary);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-gold-outline {
+      background: #ffffff;
+      border: 1.5px solid var(--gold-primary);
+      color: var(--gold-dark);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 2px 8px var(--gold-glow);
+      transition: transform 0.12s ease;
+    }
+
+    .btn-gold-outline:active {
+      transform: scale(0.96);
+    }
+
+    /* Quick Tool Strip */
+    .quick-strip {
+      display: flex;
+      gap: 8px;
+      padding: 8px 16px;
+      overflow-x: auto;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border-light);
+      scrollbar-width: none;
+    }
+    .quick-strip::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      background: #ffffff;
+      border: 1px solid var(--gold-primary);
+      color: var(--text-main);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(212, 175, 55, 0.14);
+    }
+
+    /* Chat Area */
+    #chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 12px 15px;
+      border-radius: 16px;
+      line-height: 1.55;
+      font-size: 0.96rem;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #fff5d6, #ffecb3);
+      border: 1.5px solid var(--gold-primary);
+      color: #1a1508;
+      font-weight: 600;
+      box-shadow: 0 3px 10px var(--gold-glow);
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1.5px solid var(--border-light);
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.15);
+    }
+
+    .msg.bot a {
+      color: var(--gold-dark);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tool-card-link {
+      display: block;
+      padding: 8px 10px;
+      background: #fffdf5;
+      border: 1px solid var(--gold-primary);
+      border-radius: 10px;
+      text-decoration: none !important;
+      color: var(--gold-dark) !important;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 2px 6px var(--gold-glow);
+    }
+
+    /* Big Bold Bottom Search Panel */
+    .search-dock {
+      background: #ffffff;
+      border-top: 2px solid var(--gold-primary);
+      box-shadow: 0 -6px 24px var(--gold-glow);
+      padding: 12px 14px 16px;
+      z-index: 10;
+    }
+
+    .search-bar-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fffdf7;
+      border: 2.5px solid var(--gold-primary);
+      border-radius: 18px;
+      padding: 6px 8px 6px 14px;
+      box-shadow: 0 0 18px var(--gold-glow);
+    }
+
+    #user-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      padding: 8px 4px;
+    }
+
+    #user-input::placeholder {
+      color: #8c826b;
+      font-weight: 600;
+    }
+
+    #send-btn {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
+      color: #1f1600;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 12px var(--gold-glow);
+    }
+
+    #send-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Modals (Tools & Settings) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 2px solid var(--gold-primary);
+      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.35);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 460px;
+      padding: 18px;
+      max-height: 85dvh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 8px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.1rem;
+      color: var(--gold-dark);
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+    }
+
+    .field-group input, .field-group select, .field-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1.5px solid var(--gold-primary);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .full-btn {
+      width: 100%;
+      padding: 11px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #1f1600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    @media print {
+      header, .quick-strip, .search-dock, .modal-backdrop { display: none !important; }
+      body { height: auto; overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="orb"></div>
+      <h1>JARVIS-BETA</h1>
+      <span>GOLD EDITION</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-gold-outline" onclick="openModal('tools-modal')">🧰 Tools</button>
+      <button class="btn-gold-outline" onclick="openModal('settings-modal')">⚙️ API</button>
+    </div>
+  </header>
+
+  <div class="quick-strip">
+    <button class="chip" onclick="quickAsk('Give me all PDF & Background Remover links')">📄 PDF & BG Links</button>
+    <button class="chip" onclick="quickAsk('Give me top AI & Generator web links')">✨ AI Generators</button>
+    <button class="chip" onclick="quickAsk('Check grammar: she dont know where they is going')">✍️ Grammar Fix</button>
+    <button class="chip" onclick="openModal('pdf-modal')">🖼️ Image to PDF</button>
+    <button class="chip" onclick="clearChat()">🗑️ Clear</button>
+  </div>
+
+  <main id="chat-box">
+    <div class="msg bot">
+      Hello! I am <strong>Jarvis-Beta</strong> ✨<br><br>
+      Ask me anything—I can chat naturally, fix your English grammar, solve math, convert images to PDF, or give you direct web links for <strong>PDF editing, Background Removal, and AI Generators</strong>.<br><br>
+      <em>Tip: Works offline immediately, or tap <strong>⚙️ API</strong> to connect a Gemini/OpenRouter key!</em>
+    </div>
+  </main>
+
+  <!-- Big Bold Bottom Search Panel -->
+  <div class="search-dock">
+    <form class="search-bar-wrap" onsubmit="handleSend(event)">
+      <input
+        type="text"
+        id="user-input"
+        placeholder="Ask Jarvis-Beta anything, check grammar, or request web links..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" id="send-btn">SEARCH ➤</button>
+    </form>
+  </div>
+
+  <!-- Tools Directory Modal -->
+  <div class="modal-backdrop" id="tools-modal" onclick="closeOnBg(event, 'tools-modal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🧰 Jarvis-Beta All-in-One Web Tools</h2>
+        <button class="btn-gold-outline" onclick="closeModal('tools-modal')">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:10px;">
+        Direct access to top free web tools & built-in offline utilities:
+      </p>
+      <button class="full-btn" onclick="closeModal('tools-modal'); openModal('pdf-modal');">
+        📄 Built-in Text / Image to PDF Maker (Offline)
+      </button>
+      <div class="tool-grid" style="margin-top:12px;">
+        <a class="tool-card-link" href="https://remove.bg" target="_blank" rel="noopener">🪄 Remove.bg (BG Remover)</a>
+        <a class="tool-card-link" href="https://photopea.com" target="_blank" rel="noopener">🎨 Photopea (Photo Editor)</a>
+        <a class="tool-card-link" href="https://ilovepdf.com" target="_blank" rel="noopener">📑 iLovePDF (All PDF Tools)</a>
+        <a class="tool-card-link" href="https://smallpdf.com" target="_blank" rel="noopener">🗜️ Smallpdf (Compress PDF)</a>
+        <a class="tool-card-link" href="https://canva.com" target="_blank" rel="noopener">🖼️ Canva (Design & Gen)</a>
+        <a class="tool-card-link" href="https://quillbot.com" target="_blank" rel="noopener">✍️ QuillBot (Grammar)</a>
+        <a class="tool-card-link" href="https://chatgpt.com" target="_blank" rel="noopener">🤖 ChatGPT</a>
+        <a class="tool-card-link" href="https://google.com" target="_blank" rel="noopener">✨ Google Gemini</a>
+        <a class="tool-card-link" href="https://perplexity.ai" target="_blank" rel="noopener">🔍 Perplexity Search</a>
+        <a class="tool-card-link" href="https://suno.com" target="_blank" rel="noopener">🎵 Suno Music Gen</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Built-In Offline PDF Generator Modal -->
+  <div class="modal-backdrop" id="pdf-modal" onclick="closeOnBg(event, 'pdf-modal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>📄 Quick PDF Generator (Offline)</h2>
+        <button class="btn-gold-outline" onclick="closeModal('pdf-modal')">✕</button>
+      </div>
+      <div class="field-group">
+        <label>Document Title</label>
+        <input type="text" id="pdf-title" placeholder="Enter PDF heading..." />
+      </div>
+      <div class="field-group">
+        <label>Notes / Text Content</label>
+        <textarea id="pdf-text" rows="4" placeholder="Write or paste text to save as PDF..."></textarea>
+      </div>
+      <div class="field-group">
+        <label>Add Image (Optional)</label>
+        <input type="file" id="pdf-img" accept="image/*" />
+      </div>
+      <button class="full-btn" onclick="generatePDF()">⬇️ Generate & Save PDF</button>
+    </div>
+  </div>
+
+  <!-- API Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal" onclick="closeOnBg(event, 'settings-modal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚙️ Jarvis-Beta AI Settings</h2>
+        <button class="btn-gold-outline" onclick="closeModal('settings-modal')">✕</button>
+      </div>
+      <div class="field-group">
+        <label>AI Provider (Optional — Leave blank for Offline Mode)</label>
+        <select id="api-provider">
+          <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
+          <option value="openrouter">OpenRouter (Auto Free / Any Model)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>API Key</label>
+        <input type="password" id="api-key" placeholder="Paste your API key here..." />
+      </div>
+      <button class="full-btn" onclick="saveSettings()">💾 Save Settings</button>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById("chat-box");
+    const userInput = document.getElementById("user-input");
+
+    // Load saved API settings
+    document.getElementById("api-provider").value = localStorage.getItem("jb_provider") || "gemini";
+    document.getElementById("api-key").value = localStorage.getItem("jb_key") || "";
+
+    function openModal(id) { document.getElementById(id).style.display = "flex"; }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+    function closeOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function saveSettings() {
+      localStorage.setItem("jb_provider", document.getElementById("api-provider").value);
+      localStorage.setItem("jb_key", document.getElementById("api-key").value.trim());
+      closeModal("settings-modal");
+      addBotMessage("✅ Settings saved! Jarvis-Beta is ready.");
+    }
+
+    function clearChat() {
+      chatBox.innerHTML = "";
+      addBotMessage("Chat cleared. How can <strong>Jarvis-Beta</strong> help you now?");
+    }
+
+    function quickAsk(text) {
+      userInput.value = text;
+      handleSend(new Event("submit"));
+    }
+
+    function addUserMessage(text) {
+      const div = document.createElement("div");
+      div.className = "msg user";
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function addBotMessage(html) {
+      const div = document.createElement("div");
+      div.className = "msg bot";
+      div.innerHTML = html;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    async function handleSend(e) {
+      e.preventDefault();
+      const query = userInput.value.trim();
+      if (!query) return;
+      userInput.value = "";
+      addUserMessage(query);
+
+      const apiKey = localStorage.getItem("jb_key") || "";
+      const provider = localStorage.getItem("jb_provider") || "gemini";
+
+      // Check if user wants instant web links or built-in offline tools first
+      const instantReply = getOfflineResponse(query);
+      if (!apiKey) {
+        addBotMessage(instantReply);
+        return;
+      }
+
+      const loadingMsg = addBotMessage("✨ <em>Jarvis-Beta is thinking...</em>");
+      try {
+        const aiText = await callLiveAI(query, provider, apiKey);
+        loadingMsg.innerHTML = formatBasicMarkdown(aiText);
+      } catch (err) {
+        loadingMsg.innerHTML = `⚠️ API Error (${err.message}). Falling back to offline assistant:<br><br>${instantReply}`;
+      }
+    }
+
+    // Human Interaction, Grammar Engine, Web Links & Math (Offline Ready)
+    function getOfflineResponse(q) {
+      const low = q.toLowerCase();
+
+      // 1. Human Interaction & Greetings
+      if (/^(hi|hello|hey|namaste|good morning|good evening|hii+)\b/.test(low)) {
+        return "Hello! 👋 I'm <strong>Jarvis-Beta</strong>. I'm doing great and ready to help you! Ask me for any website link, check your grammar, or open the <strong>🧰 Tools</strong> menu.";
+      }
+      if (low.includes("how are you") || low.includes("who are you") || low.includes("your name")) {
+        return "I am <strong>Jarvis-Beta</strong>, your personal web-link directory, grammar helper, and smart assistant! Everything is running smoothly. What are we working on today?";
+      }
+      if (low.includes("thank")) {
+        return "You're very welcome! Let me know whenever you need another link, grammar check, or quick PDF. ✨";
+      }
+
+      // 2. Grammar Correction & English Help
+      if (low.startsWith("check grammar:") || low.startsWith("grammar:") || low.includes("fix grammar") || low.includes("correct this sentence")) {
+        const rawSentence = q.replace(/^(check grammar:|grammar:|fix grammar:|correct this sentence:)/i, "").trim();
+        if (!rawSentence) {
+          return "Please type <strong>grammar: [your sentence]</strong> and I will fix common grammar, capitalization, and punctuation errors!";
+        }
+        const fixed = fixBasicGrammar(rawSentence);
+        return `✍️ <strong>Grammar Check Result:</strong><br>• <strong>Original:</strong> ${escapeHtml(rawSentence)}<br>• <strong>Corrected:</strong> <span style="color:#0b6e28;font-weight:700;">${escapeHtml(fixed)}</span><br><br>Need deeper rewriting? Try <a href="https://quillbot.com" target="_blank">QuillBot</a> or <a href="https://grammarly.com" target="_blank">Grammarly</a>.`;
+      }
+
+      // 3. PDF & Background Remover Links
+      if (low.includes("pdf") || low.includes("background") || low.includes("bg remove") || low.includes("remove bg")) {
+        return `Here are the best free web tools for <strong>PDFs & Background Removal</strong>:
+        <div class="tool-grid">
+          <a class="tool-card-link" href="https://remove.bg" target="_blank">🪄 Remove.bg (Auto BG)</a>
+          <a class="tool-card-link" href="https://adobe.com" target="_blank">✂️ Adobe BG Remover</a>
+          <a class="tool-card-link" href="https://ilovepdf.com" target="_blank">📑 iLovePDF (Merge/Split)</a>
+          <a class="tool-card-link" href="https://smallpdf.com" target="_blank">🗜️ Smallpdf (Compress)</a>
+          <a class="tool-card-link" href="https://sejda.com" target="_blank">✏️ Sejda PDF Editor</a>
+          <a class="tool-card-link" href="https://photopea.com" target="_blank">🎨 Photopea Editor</a>
+        </div><br>💡 You can also click <strong>🖼️ Image to PDF</strong> at the top to create a PDF right inside Jarvis-Beta!`;
+      }
+
+      // 4. AI Generators & Every Major Web Link
+      if (low.includes("link") || low.includes("website") || low.includes("tool") || low.includes("generate") || low.includes("generator")) {
+        return `Here are direct links to top <strong>AI & Content Generators</strong> worldwide:
+        <div class="tool-grid">
+          <a class="tool-card-link" href="https://chatgpt.com" target="_blank">🤖 ChatGPT (Text/Code)</a>
+          <a class="tool-card-link" href="https://google.com" target="_blank">✨ Google Gemini</a>
+          <a class="tool-card-link" href="https://canva.com" target="_blank">🎨 Canva (Design/Image)</a>
+          <a class="tool-card-link" href="https://freepik.com" target="_blank">🖼️ Freepik Image Gen</a>
+          <a class="tool-card-link" href="https://suno.com" target="_blank">🎵 Suno (Song/Music Gen)</a>
+          <a class="tool-card-link" href="https://perplexity.ai" target="_blank">🔍 Perplexity AI Search</a>
+          <a class="tool-card-link" href="https://github.com" target="_blank">💻 GitHub</a>
+          <a class="tool-card-link" href="https://google.com" target="_blank">🌐 Google Translate</a>
+        </div><br>🔎 Want to search the live web for "<strong>${escapeHtml(q)}</strong>"? <a href="https://google.com{encodeURIComponent(q)}" target="_blank">Open Google Search Results ↗</a>`;
+      }
+
+      // 5. Safe Math Evaluator
+      if (/^[0-9+\-*/().\s]+$/.test(q) && /[+\-*/]/.test(q)) {
+        try {
+          const ans = Function('"use strict";return (' + q + ')')();
+          return `🧮 <strong>Calculation:</strong> ${escapeHtml(q)} = <strong>${ans}</strong>`;
+        } catch (_) {}
+      }
+
+      // 6. Universal Web Search + Smart Fallback
+      return `I searched my offline knowledge for <strong>"${escapeHtml(q)}"</strong>.<br><br>
+      • <strong>Direct Web Search:</strong> <a href="https://google.com{encodeURIComponent(q)}" target="_blank">Search Google for "${escapeHtml(q)}" ↗</a><br>
+      • <strong>Wikipedia Lookup:</strong> <a href="https://wikipedia.org{encodeURIComponent(q)}" target="_blank">Read on Wikipedia ↗</a><br>
+      • <strong>YouTube Videos:</strong> <a href="https://youtube.com{encodeURIComponent(q)}" target="_blank">Watch Tutorials on YouTube ↗</a><br><br>
+      <em>Want full AI paragraph answers directly inside this chat? Tap <strong>⚙️ API</strong> in the top-right and add a free Gemini or OpenRouter key!</em>`;
+    }
+
+    function fixBasicGrammar(str) {
+      let s = str.trim();
+      const rules = [
+        [/\bi\b/g, "I"],
+        [/\bdont\b/gi, "don't"],
+        [/\bdoesnt\b/gi, "doesn't"],
+        [/\bdidnt\b/gi, "didn't"],
+        [/\bcant\b/gi, "can't"],
+        [/\bwont\b/gi, "won't"],
+        [/\bim\b/gi, "I'm"],
+        [/\bive\b/gi, "I've"],
+        [/\b(he|she|it)\s+don't\b/gi, "$1 doesn't"],
+        [/\b(they|we|you)\s+is\b/gi, "$1 are"],
+        [/\b(he|she|it)\s+are\b/gi, "$1 is"],
+        [/\b(i)\s+is\b/gi, "I am"],
+        [/\ba\s+([aeiou])/gi, "an $1"]
+      ];
+      rules.forEach(([regex, rep]) => { s = s.replace(regex, rep); });
+      s = s.charAt(0).toUpperCase() + s.slice(1);
+      if (!/[.!?]$/.test(s)) s += ".";
+      return s;
+    }
+
+    async function callLiveAI(prompt, provider, key) {
+      const systemRule = "You are Jarvis-Beta, a friendly, concise AI assistant that answers questions clearly, fixes English grammar when asked, and includes clickable markdown web links when helpful.";
+      if (provider === "gemini") {
+        const res = await fetch(`https://googleapis.com{encodeURIComponent(key)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `${systemRule}\n\nUser: ${prompt}` }] }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || "Request failed");
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.";
+      } else {
+        const res = await fetch("https://openrouter.ai", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model: "openrouter/auto",
+            messages: [
+              { role: "system", content: systemRule },
+              { role: "user", content: prompt }
+            ]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || "Request failed");
+        return data.choices?.[0]?.message?.content || "No response received.";
+      }
+    }
+
+    function formatBasicMarkdown(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+      safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1 ↗</a>');
+      safe = safe.replace(/\n/g, "<br>");
+      return safe;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    // Offline Print-to-PDF Generator
+    function generatePDF() {
+      const title = document.getElementById("pdf-title").value.trim() || "Jarvis-Beta Document";
+      const text = document.getElementById("pdf-text").value.trim();
+      const fileInput = document.getElementById("pdf-img");
+      const win = window.open("", "_blank");
+      if (!win) {
+        alert("Please allow pop-ups to generate your PDF.");
+        return;
+      }
+
+      const renderDoc = (imgDataUrl) => {
+        win.document.write(`
+          <html><head><title>${escapeHtml(title)}</title>
+          <style>body{font-family:sans-serif;padding:32px;line-height:1.6;}h1{color:#996515;border-bottom:2px solid #d4af37;padding-bottom:8px;}img{max-width:100%;margin-top:16px;border-radius:8px;}</style>
+          </head><body>
+          <h1>${escapeHtml(title)}</h1>
+          <p>${escapeHtml(text).replace(/\n/g, "<br>")}</p>
+          ${imgDataUrl ? `<img src="${imgDataUrl}" />` : ""}
+          <script>window.onload=function(){window.print();}<\/script>
+          </body></html>
+        `);
+        win.document.close();
+        closeModal("pdf-modal");
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => renderDoc(e.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        renderDoc(null);
+      }
+    }
+  </script>
+</body>
+</html>
